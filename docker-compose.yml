@@ -1,0 +1,75 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:13
+    container_name: otel-postgres
+    environment:
+      POSTGRES_DB: testdb
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  jaeger:
+    image: jaegertracing/all-in-one:latest
+    container_name: otel-jaeger
+    ports:
+      - "6831:6831/udp"
+      - "16686:16686"
+    # Removed 4317:4317 and 4318:4318 from Jaeger to avoid conflict with otel-collector
+    # Jaeger will receive OTLP traces from otel-collector internally
+
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.99.0
+    container_name: otel-collector
+    command: [--config=/etc/otel-collector-config.yml]
+    volumes:
+      - ./otel-collector-config.yml:/etc/otel-collector-config.yml
+    ports:
+      - "4317:4317" # OTLP gRPC receiver (from app)
+      - "4318:4318" # OTLP HTTP receiver (from app)
+      - "8888:8888" # Prometheus metrics exporter (for Prometheus to scrape)
+    depends_on:
+      - jaeger
+      - prometheus
+
+  prometheus:
+    image: prom/prometheus:v2.52.0
+    container_name: otel-prometheus
+    command: --config.file=/etc/prometheus/prometheus.yml
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+    ports:
+      - "9090:9090"
+
+  grafana:
+    image: grafana/grafana:10.4.2
+    container_name: otel-grafana
+    volumes:
+      - ./grafana-datasources.yml:/etc/grafana/provisioning/datasources/datasources.yml
+      - ./grafana-dashboards.yml:/etc/grafana/provisioning/dashboards/dashboards.yml
+      - ./grafana-dashboard.json:/var/lib/grafana/dashboards/grafana-dashboard.json
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus
+
+  app:
+    build: .
+    container_name: otel-python-app
+    environment:
+      DB_HOST: postgres
+      DB_NAME: testdb
+      DB_USER: user
+      DB_PASSWORD: password
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4317 # Send traces and metrics to OTel Collector
+    depends_on:
+      - postgres
+      - otel-collector
+
+volumes:
+  pgdata:
+

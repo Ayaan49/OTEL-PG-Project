@@ -1,0 +1,7 @@
+psycopg2-binary==2.9.9
+opentelemetry-sdk==1.20.0
+opentelemetry-exporter-otlp==1.20.0
+opentelemetry-instrumentation-psycopg2==0.41b0
+
+
+
