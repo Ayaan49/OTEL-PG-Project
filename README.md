@@ -13,7 +13,7 @@ It uses **Docker Compose** to set up a small environment with:
 - Jaeger for traces
 - Prometheus for metrics
   
-![image4](https://github.com/user-attachments/assets/2eb99a97-b1ba-4606-9ad5-fd4c3c9dce34)
+![image4](images/image4.jpg)
 
 ---
 
@@ -31,7 +31,7 @@ Before you begin, ensure you have the following installed:
 Create a new directory for your OpenTelemetry + PostgreSQL demo:
 
 ```bash
-mkdir otel-pg-demo && cd otel-pg-demo
+mkdir OTEL-PG-Project && cd OTEL-PG-Project
 ````
 
 ---
@@ -99,7 +99,7 @@ Psycopg2Instrumentor().instrument()
 
 ### **Part 2: Database Logic & Instrumentation**
 
-Defines utility functions for database operations — all instrumented with traces and metrics.
+Defines utility functions for database operations, all instrumented with traces and metrics.
 
 ```python
 def get_db_connection():
@@ -334,7 +334,8 @@ docker-compose up --build -d
 * Select **`python-postgresql-app`** under *Service*
 * Click **Find Traces**
   Each trace includes spans like `insert_user`, `get_users`, etc.
-<img width="1999" height="1134" alt="image3" src="https://github.com/user-attachments/assets/fabc1f92-6705-4b24-af95-230a86c8922d" />
+  
+![image3](images/image3.png)
 
 ### **View Metrics in Prometheus**
 
@@ -347,7 +348,7 @@ docker-compose up --build -d
   ```
 * Click **Execute** to view live metrics
 
-<img width="1999" height="848" alt="image1" src="https://github.com/user-attachments/assets/42bd2d47-e050-47ec-b3c1-3864cf3f45db" />
+![image1](images/image1.png)
   
 ---
 
